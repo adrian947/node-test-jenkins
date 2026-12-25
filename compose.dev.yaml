@@ -1,0 +1,9 @@
+services:
+  app:
+    command: ["node", "--watch", "server.js"]
+    volumes:
+      - ./server.js:/app/server.js:ro
+
+  nginx:
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro

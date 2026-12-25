@@ -1,0 +1,34 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    expose:
+      - "3000"
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: ./nginx
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  jenkins:
+    build:
+      context: ./jenkins
+    ports:
+      - "127.0.0.1:8081:8080"
+    group_add:
+      - "${DOCKER_GID:-998}"
+    environment:
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

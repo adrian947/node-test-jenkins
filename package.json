@@ -1,0 +1,10 @@
+{
+  "name": "node-nginx-jenkins-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Laboratorio local para aprender Node.js, Nginx y Jenkins con Docker Compose",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
