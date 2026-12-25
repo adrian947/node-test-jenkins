@@ -1,20 +1,38 @@
+name: node-test
+
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
+    # Reconstruye la imagen en cada "up", así siempre usa el código actual
+    pull_policy: build
+    # Node como proceso 1 ignora SIGTERM; con init se detiene al instante
+    init: true
     expose:
       - "3000"
     restart: unless-stopped
+    # Solo se usa con "docker compose up --watch"
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./server.js
+          target: /app/server.js
 
   nginx:
     build:
       context: ./nginx
+    pull_policy: build
     ports:
       - "127.0.0.1:8080:80"
     depends_on:
       - app
     restart: unless-stopped
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./nginx/default.conf
+          target: /etc/nginx/conf.d/default.conf
 
   jenkins:
     build:

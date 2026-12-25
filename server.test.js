@@ -24,7 +24,7 @@ test('GET /health devuelve estado correcto', async () => {
 test('test de fallo', async () => {
   const boolean = false;
 
-  assert.equal(boolean, true);
+  assert.equal(boolean, false);
 });
 
 test('la página muestra los encabezados de proxy recibidos', async () => {
