@@ -2,7 +2,7 @@ FROM jenkins/jenkins:lts-jdk21
 
 USER root
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends docker.io docker-compose \
+    && apt-get install -y --no-install-recommends docker.io docker-compose nodejs npm \
     && rm -rf /var/lib/apt/lists/*
 
 USER jenkins

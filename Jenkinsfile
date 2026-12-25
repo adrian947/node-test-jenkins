@@ -2,7 +2,7 @@ pipeline {
   agent any
 
   environment {
-    COMPOSE_PROJECT_NAME = 'node-nginx-lab'
+    COMPOSE_PROJECT_NAME = 'node-test'
   }
 
   stages {
