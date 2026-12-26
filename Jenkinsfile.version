@@ -1,0 +1,36 @@
+pipeline {
+  agent any
+
+  options {
+    // Usa el contenedor mongo que ya está corriendo, no necesita el código
+    skipDefaultCheckout()
+  }
+
+  environment {
+    COMPOSE_PROJECT_NAME = 'node-test'
+    MONGO_DB = 'laboratorio'
+  }
+
+  stages {
+    stage('Incrementar versión') {
+      steps {
+        script {
+          // $inc es atómico; upsert crea el documento en la primera ejecución
+          def version = sh(returnStdout: true, script: '''
+            docker-compose -p "$COMPOSE_PROJECT_NAME" exec -T mongo mongosh --quiet "$MONGO_DB" --eval '
+              const doc = db.versions.findOneAndUpdate(
+                { _id: "node-test" },
+                { $inc: { version: 1 }, $set: { updatedAt: new Date() } },
+                { upsert: true, returnDocument: "after" }
+              );
+              print(doc.version);
+            '
+          ''').trim()
+
+          currentBuild.displayName = "v${version}"
+          echo "Versión guardada: ${version}"
+        }
+      }
+    }
+  }
+}

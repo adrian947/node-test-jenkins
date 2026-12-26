@@ -1,7 +1,11 @@
+const { randomUUID } = require('node:crypto');
 const http = require('node:http');
 const os = require('node:os');
+const { MongoClient } = require('mongodb');
 
 const PORT = Number(process.env.PORT || 3000);
+const MONGO_URL = process.env.MONGO_URL || 'mongodb://localhost:27017';
+const MONGO_DB = process.env.MONGO_DB || 'laboratorio';
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => {
@@ -16,11 +20,36 @@ function escapeHtml(value) {
   });
 }
 
-function createServer() {
+function sendJson(response, status, body) {
+  response.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+  });
+  response.end(JSON.stringify(body));
+}
+
+async function saveEvent(events, response) {
+  const event = { uuid: randomUUID(), timestamp: new Date() };
+  try {
+    // Copia: insertOne agrega _id al objeto que recibe
+    await events.insertOne({ ...event });
+    sendJson(response, 201, event);
+  } catch (error) {
+    console.error('No se pudo guardar el evento:', error.message);
+    sendJson(response, 503, { error: 'Base de datos no disponible' });
+  }
+}
+
+function createServer({ events } = {}) {
   return http.createServer((request, response) => {
     if (request.url === '/health') {
       response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       response.end(JSON.stringify({ status: 'ok', hostname: os.hostname() }));
+      return;
+    }
+
+    if (request.method === 'GET' && request.url === '/events') {
+      saveEvent(events, response);
       return;
     }
 
@@ -63,7 +92,11 @@ function createServer() {
 }
 
 if (require.main === module) {
-  createServer().listen(PORT, '0.0.0.0', () => {
+  // El driver se conecta en la primera operación y se reconecta solo
+  const client = new MongoClient(MONGO_URL, { serverSelectionTimeoutMS: 5000 });
+  const events = client.db(MONGO_DB).collection('events');
+
+  createServer({ events }).listen(PORT, '0.0.0.0', () => {
     console.log(`Node escuchando en el puerto ${PORT}`);
   });
 }
